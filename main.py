@@ -1,39 +1,16 @@
-from fastapi import FastAPI
-from pydantic import BaseModel
+from fastapi import FastAPI,Request
+from fastapi.responses import HTMLResponse
+from fastapi.templating import Jinja2Templates
 
-app = FastAPI(
-    title='Svagger haqida',
-    description='Bu FastAPI da yaratilgan svagger',
-    version='1.0.1',
-    redoc_url=None,
-    contact={
-        'name':'Jahongir Yoldoshev',
-        'email':'jahongiryoldoshev2011@gmail.com'
-    }
-)
+app=FastAPI()
 
-class User(BaseModel):
-    name:str
-    age:int
+templates=Jinja2Templates(directory="templates")
 
-@app.get('/')
-def home():
-        """Bu asosiy sahifa"""
-        return{
-            'xabar':f'Salom FastAPI ga xush kelibsiz! '
-        }
-    
-@app.get('/hello/{name}')
-def hello(name:str):
-        """Bu sahifa userlarga salom beradi"""
-        return{
-            'xabar':f'Salom{name}'
-        }
-    
-@app.post('/users')
-def user_add(user:User):
-        """Bu sahifada userlar malumotlari saqlanadi"""
-        return{
-            'xabar':'User ma\'umotlari saqlanadi.',
-            'data':user
-        }
+@app.get( "/",response_class=HTMLResponse)
+
+async def home(request: Request):
+    """Bu asosiy sahifa """
+    return templates.TemplateResponse(
+        "index.html",
+        {"request": request}
+    )
